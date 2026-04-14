@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Content Generator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <!-- DASHBOARD VIEW -->
+    <div id="dashboardView">
+      <h2 style="margin-bottom: 4px;">Project Dashboard</h2>
+      
+      <div style="margin-top: 16px; padding: 16px; background-color: #1f2937; border-radius: 8px; border: 1px solid #374151;">
+        <h3 style="margin-top: 0; border: none; padding: 0;">Create New Project</h3>
+        <div class="form-group">
+          <label>Project Name</label>
+          <input type="text" id="newProjectName" placeholder="e.g. Plumbers in Chicago">
+        </div>
+        <div class="form-group" style="margin-top: 8px;">
+          <label>General Keyword</label>
+          <input type="text" id="newProjectKeyword" placeholder="e.g. Plumber">
+        </div>
+        <div style="display: flex; gap: 8px; margin-top: 8px;">
+            <div class="form-group" style="flex: 1;">
+              <label>City</label>
+              <input type="text" id="newProjectCity" placeholder="e.g. Chicago">
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label>Country</label>
+              <input type="text" id="newProjectCountry" placeholder="e.g. USA">
+            </div>
+        </div>
+        <button id="createProjectBtn" style="margin-top: 12px; background-color: #10b981;">Create Project</button>
+      </div>
+
+      <h3 style="margin-top: 24px;">Your Projects</h3>
+      <div id="projectsList" style="display: flex; flex-direction: column; gap: 12px; margin-top: 12px;">
+         <div style="color: #9ca3af; font-size: 0.85rem; text-align: center;">Loading projects...</div>
+      </div>
+    </div>
+
+    <!-- PROJECT DETAIL VIEW -->
+    <div id="projectDetailView" class="hidden">
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #374151; padding-bottom: 12px; margin-bottom: 16px;">
+          <button id="backToDashBtn" style="width: auto; padding: 6px 12px; font-size: 0.85rem; background-color: #4b5563;">&larr; Back</button>
+          <h2 id="activeProjectTitle" style="margin: 0; font-size: 1.1rem; color: #60a5fa; text-align: center; flex: 1;">Project Name</h2>
+          <button id="restartSearchBtn" style="width: auto; padding: 6px 12px; font-size: 0.85rem; background-color: #f59e0b;">Restart Search</button>
+      </div>
+      
+      <div style="display: none;">
+        <h2>AI Content Generator</h2>
+        
+        <div class="form-group">
+          <label for="businessName">Business Name</label>
+          <input type="text" id="businessName" placeholder="e.g. Acme Corp">
+        </div>
+        
+        <div class="form-group">
+          <label for="industry">Industry</label>
+          <input type="text" id="industry" placeholder="e.g. SaaS">
+        </div>
+        
+        <div class="form-group">
+          <label for="issues">Issues (comma separated)</label>
+          <input type="text" id="issues" placeholder="e.g. Low conversion, high churn">
+        </div>
+        
+        <div class="actions">
+          <button id="generateBtn">Generate AI Content</button>
+        </div>
+      </div>
+
+    <div style="display: none;">
+      <input type="number" id="maxCrawlPages" value="3" min="0" max="25">
+      <button id="scrapeMapsBtn">Hidden Scrape Maps</button>
+    </div>
+
+    <!-- NEW: Standalone SEO Audit Engine -->
+    <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.05);">
+      <h3 style="margin-bottom: 8px;">Standalone SEO Audit</h3>
+      <div class="form-group" style="display: flex; gap: 8px;">
+        <input type="text" id="auditUrl" placeholder="https://example.com" style="flex: 1;">
+        <button id="runAuditBtn" style="background-color: #f59e0b; width: auto; padding: 0 16px; white-space: nowrap;">Audit Site</button>
+      </div>
+      <div id="auditResults" class="hidden" style="margin-top: 12px; padding: 12px; background: rgba(0,0,0,0.2); border-radius: 8px; border: 1px solid rgba(255,255,255,0.05);">
+         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+             <div>
+                <h4 style="margin: 0; color: #f3f4f6;">Audit Score</h4>
+                <div id="auditScoreTag" class="tag tag-green" style="margin-top: 6px;">100 / 100</div>
+             </div>
+             <div style="text-align: right; max-width: 55%;">
+                <h4 style="margin: 0; color: #f3f4f6;">Extracted Contacts</h4>
+                <div id="auditContacts" style="font-size: 0.85rem; color: #9ca3af; margin-top: 4px; line-height: 1.4; word-break: break-all;">None</div>
+             </div>
+         </div>
+         <h4 style="margin: 0; margin-bottom: 6px; color: #f3f4f6;">Detected Penalty Issues</h4>
+         <ul id="auditIssuesList" style="margin: 0; padding-left: 18px; color: #ff6b6b; font-size: 0.85rem; line-height: 1.5;">
+         </ul>
+      </div>
+    </div>
+
+    <!-- OLLAMA AI ENGINE CONNECTION TESTER -->
+    <div id="ollamaEngineSection" style="margin-top: 24px; padding: 12px; background: rgba(139, 92, 246, 0.1); border-radius: 8px; border: 1px solid rgba(139, 92, 246, 0.3);">
+        <h3 style="margin: 0 0 12px 0; color: #a78bfa; font-size: 1rem; border: none; padding: 0;">Ollama AI Engine Monitor</h3>
+        <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+            <button id="checkOllamaBtn" style="background-color: #8b5cf6; width: auto; padding: 8px 16px;">Check Connection</button>
+            <div id="ollamaStatusText" style="color: #9ca3af; font-size: 0.85rem; flex: 1;">Status: Untested</div>
+            <button id="enableOllamaBtn" class="hidden" style="background-color: #fbbf24; width: auto; padding: 8px 16px; color: #1e293b; font-weight: bold;">Enable Ollama</button>
+        </div>
+    </div>
+
+    <!-- PROXY AND QUEUE PROCESSING UI -->
+    <div id="proxyConfigSection" style="margin-top: 16px; padding: 12px; background: rgba(0,0,0,0.2); border-radius: 8px; border: 1px solid rgba(255,255,255,0.05);">
+        <h4 style="margin: 0 0 12px 0; color: #f3f4f6;">Proxy Configuration (Optional)</h4>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <div class="form-group" style="flex: 1; min-width: 100px;">
+              <label style="font-size: 0.75rem;">Scheme</label>
+              <select id="proxyScheme" style="background:#1f2937; color:#f8fafc; border:1px solid #374151; padding:6px; border-radius:4px; font-size:0.85rem; width: 100%;">
+                 <option value="http">HTTP</option>
+                 <option value="https">HTTPS</option>
+                 <option value="socks4">SOCKS4</option>
+                 <option value="socks5">SOCKS5</option>
+              </select>
+            </div>
+            <div class="form-group" style="flex: 2; min-width: 140px;">
+              <label style="font-size: 0.75rem;">Host / IP</label>
+              <input type="text" id="proxyHost" placeholder="e.g. proxy.ex.com">
+            </div>
+            <div class="form-group" style="flex: 1; min-width: 70px;">
+              <label style="font-size: 0.75rem;">Port</label>
+              <input type="number" id="proxyPort" placeholder="8080">
+            </div>
+            <div class="form-group" style="flex: 2; min-width: 110px;">
+              <label style="font-size: 0.75rem;">Username</label>
+              <input type="text" id="proxyUser" placeholder="Optional">
+            </div>
+            <div class="form-group" style="flex: 2; min-width: 110px;">
+              <label style="font-size: 0.75rem;">Password</label>
+              <input type="password" id="proxyPass" placeholder="Optional">
+            </div>
+        </div>
+        <div style="margin-top: 12px; display: flex; align-items: center; justify-content: space-between;">
+            <div id="proxyTestStatus" style="font-size: 0.85rem; color: #9ca3af;">Status: Native IP (Direct)</div>
+            <div style="display: flex; gap: 8px;">
+                <button id="disconnectProxyBtn" class="hidden" style="background-color: #ef4444; width: auto; padding: 6px 12px; font-size: 0.85rem;">Disconnect</button>
+                <button id="connectProxyBtn" style="background-color: #3b82f6; width: auto; padding: 6px 12px; font-size: 0.85rem;">Connect Proxy</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="queueStatusSection" class="hidden" style="margin-top: 16px; padding: 12px; background: rgba(59, 130, 246, 0.1); border-radius: 8px; border: 1px solid #3b82f6;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div>
+                 <h4 style="margin: 0; color: #60a5fa;">Queue Processing</h4>
+                 <div id="perfWarningText" class="hidden" style="color: #ef4444; font-size: 0.75rem; font-weight: bold; margin-top: 6px; padding: 4px 8px; background: rgba(239, 68, 68, 0.1); border: 1px solid #ef4444; border-radius: 4px;">SYSTEM OVERLOAD - QUEUE PAUSED</div>
+            </div>
+            <div style="display: flex; gap: 12px; align-items: center;">
+                 <button id="resumeQueueBtn" class="hidden" style="background-color: #f59e0b; padding: 4px 12px; font-size: 0.8rem; width: auto; font-weight: bold; border: none; border-radius: 4px; cursor: pointer; color: #fff;">Resume Queue</button>
+                 <div id="queueProgressText" style="font-size: 0.85rem; color: #93c5fd; font-weight: bold;">0 / 0</div>
+            </div>
+        </div>
+        <div style="width: 100%; background: rgba(0,0,0,0.3); height: 6px; border-radius: 3px; margin-top: 12px; overflow: hidden;">
+            <div id="queueProgressBar" style="width: 0%; height: 100%; background: #3b82f6; transition: width 0.3s;"></div>
+        </div>
+    </div>
+
+    <div id="failedLeadsSection" class="hidden" style="margin-top: 16px; padding: 12px; background: rgba(239, 68, 68, 0.1); border-radius: 8px; border: 1px solid #ef4444;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <h4 style="margin: 0; color: #ef4444;">Failed Leads (<span id="failedLeadsCount">0</span>)</h4>
+            <button id="retryFailedBtn" style="background-color: #ef4444; width: auto; padding: 4px 12px; font-size: 0.8rem;">Retry Failed</button>
+        </div>
+        <ul id="failedLeadsList" style="margin: 0; padding-left: 20px; font-size: 0.85rem; color: #fca5a5; max-height: 100px; overflow-y: auto;">
+        </ul>
+    </div>
+
+    <div id="error" class="hidden error-text"></div>
+
+    <div id="scrapeResults" style="margin-top: 24px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.05);">
+      <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 12px; flex-wrap: wrap; gap: 12px;">
+         <h3 style="margin: 0; border: none; padding: 0;">Scraped Local Businesses & Crawled Leads</h3>
+         
+         <div style="display: flex; gap: 16px; align-items: center; background: rgba(0,0,0,0.2); padding: 8px 16px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05);">
+            <div style="display: flex; align-items: center; gap: 12px;">
+               <label style="display: flex; align-items: center; gap: 4px; cursor: pointer; color: #cbd5e1;"><input type="checkbox" id="filterNoWebsite"> No Website</label>
+               <label style="display: flex; align-items: center; gap: 4px; cursor: pointer; color: #cbd5e1;"><input type="checkbox" id="filterLowScore"> Low Score (&lt;50)</label>
+               <label style="display: flex; align-items: center; gap: 4px; cursor: pointer; color: #cbd5e1;"><input type="checkbox" id="filterNoSocial"> No Social</label>
+            </div>
+            
+            <div style="width: 1px; height: 24px; background: rgba(255,255,255,0.1);"></div>
+            
+            <div style="display: flex; align-items: center; gap: 8px;">
+               <label style="margin:0; color:#9ca3af;">Sort By:</label>
+               <select id="sortConfig" style="background:#1f2937; color:#f8fafc; border:1px solid #374151; padding:4px 8px; border-radius:4px; font-size:0.85rem; outline:none;">
+                  <option value="default">Default</option>
+                  <option value="score_asc">Audit Score (Low to High)</option>
+                  <option value="reviews_desc">Reviews (Highest)</option>
+               </select>
+            </div>
+            
+            <div style="width: 1px; height: 24px; background: rgba(255,255,255,0.1);"></div>
+            
+            <div style="display: flex; gap: 8px;">
+                <button id="exportCsvBtn" title="Export to CSV" style="background-color: #10b981; color: white; padding: 4px 12px; font-size: 0.8rem; width: auto; font-weight: bold; cursor: pointer; border-radius: 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.1);">Export CSV</button>
+                <button id="exportExcelBtn" title="Export to XLSX/Excel Compatible" style="background-color: #2563eb; color: white; padding: 4px 12px; font-size: 0.8rem; width: auto; font-weight: bold; cursor: pointer; border-radius: 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.1);">Export Excel</button>
+            </div>
+         </div>
+      </div>
+      
+      <div class="table-container">
+        <table id="businessesTable">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Rating</th>
+              <th>Reviews</th>
+              <th>Website</th>
+              <th>Audit Profile</th>
+              <th>Emails</th>
+              <th>Socials</th>
+              <th>WhatsApp / Tel</th>
+              <th>AI Outreach</th>
+            </tr>
+          </thead>
+          <tbody>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    </div> <!-- END projectDetailView -->
+  </div> <!-- END container -->
+
+  <div id="reportOverlay" class="hidden" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(8px); flex-direction: column; z-index: 99999; padding: 40px 0; overflow-y: auto;">
+      <div style="width: 100%; max-width: 800px; margin: 0 auto; display: flex; justify-content: space-between; margin-bottom: 16px; background: #1e293b; padding: 12px 24px; border-radius: 8px; border: 1px solid #334155; position: sticky; top: 0; z-index: 10;">
+          <button id="closeReportBtn" style="width: auto; background: #64748b;">Close Preview</button>
+          <div style="display: flex; gap: 12px;">
+              <button id="downloadPdfBtn" style="width: auto; background: #ef4444;">Download PDF</button>
+              <button id="downloadWordBtn" style="width: auto; background: #2563eb;">Download Word</button>
+          </div>
+      </div>
+      <div style="width: 100%; max-width: 800px; margin: 0 auto; display: flex; gap: 12px; margin-bottom: 16px; background: #1e293b; padding: 12px 24px; border-radius: 8px; border: 1px solid #334155;">
+          <div class="form-group" style="flex: 1;">
+              <label>Agency Name</label>
+              <input type="text" id="agencyNameInput" placeholder="Your Agency Name">
+          </div>
+          <div class="form-group" style="flex: 1;">
+              <label>Agency Logo Image</label>
+              <input type="file" id="agencyLogoInput" accept="image/png, image/jpeg, image/svg+xml" style="padding: 5px; background: transparent; border: 1px solid #334155;">
+              <input type="hidden" id="agencyLogoBase64">
+          </div>
+          <div class="form-group" style="flex: 1; display: flex; align-items: flex-end;">
+              <button id="saveAgencyConfigBtn" style="background-color: #10b981;">Save & Apply</button>
+          </div>
+      </div>
+      <div id="reportPage" contenteditable="true" style="width: 100%; max-width: 800px; margin: 0 auto; background: white; color: #334155; padding: 40px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); border-radius: 4px; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; line-height: 1.5; font-size: 14px;">
+          <!-- Content injected here -->
+      </div>
+  </div>
+  
+  <div id="automationOverlay" class="hidden">
+     <div class="spinner-large"></div>
+     <h2 style="margin: 0; color: #f8fafc; font-size: 1.5rem;">Automating Background Engine</h2>
+     <div id="automationStatusLog">Connecting to mapping interfaces...</div>
+  </div>
+
+  <script src="html2pdf.bundle.min.js"></script>
+
+  <script src="popup.js"></script>
+</body>
+</html>
