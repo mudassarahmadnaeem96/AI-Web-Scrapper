@@ -580,6 +580,63 @@ document.addEventListener('DOMContentLoaded', () => {
   if (filterNoSocial) filterNoSocial.addEventListener('change', applyFiltersAndRender);
   if (sortConfig) sortConfig.addEventListener('change', applyFiltersAndRender);
 
+  // --- NEW: Custom Language Dropdown Logic ---
+  const langBtn = document.getElementById('reportLangBtn');
+  const langMenu = document.getElementById('reportLangMenu');
+  const langSearch = document.getElementById('reportLangSearch');
+  const langOptionsWrapper = document.getElementById('reportLangOptionsWrapper');
+  const langDisplay = document.getElementById('reportLangDisplay');
+  
+  const SUPPORTED_LANGS = ['English (US)', 'German', 'Italian', 'French', 'Spanish', 'Portuguese', 'Dutch', 'Polish', 'Turkish'];
+  window.currentReportLang = 'English (US)';
+  
+  const populateLangs = (filter = '') => {
+      if(!langOptionsWrapper) return;
+      langOptionsWrapper.innerHTML = '';
+      let f = filter.toLowerCase();
+      SUPPORTED_LANGS.forEach(l => {
+          if (l.toLowerCase().includes(f)) {
+              let opt = document.createElement('div');
+              opt.textContent = l;
+              opt.style.padding = '8px 12px';
+              opt.style.fontSize = '0.85rem';
+              opt.style.color = '#d1d5db';
+              opt.style.cursor = 'pointer';
+              opt.style.borderBottom = '1px solid #374151';
+              opt.addEventListener('mouseover', () => opt.style.backgroundColor = '#374151');
+              opt.addEventListener('mouseout', () => opt.style.backgroundColor = 'transparent');
+              opt.addEventListener('click', () => {
+                  window.currentReportLang = l;
+                  if(langDisplay) langDisplay.textContent = l;
+                  if(langMenu) langMenu.classList.add('hidden');
+                  if (currentProjectId) {
+                      chrome.storage.local.set({ [`report_lang_${currentProjectId}`]: l });
+                  }
+              });
+              langOptionsWrapper.appendChild(opt);
+          }
+      });
+  };
+  
+  if (langBtn) {
+      langBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          langMenu.classList.toggle('hidden');
+          if (!langMenu.classList.contains('hidden')) {
+              if(langSearch) langSearch.value = '';
+              populateLangs();
+              if(langSearch) langSearch.focus();
+          }
+      });
+      if(langSearch) {
+          langSearch.addEventListener('input', (e) => populateLangs(e.target.value));
+          langSearch.addEventListener('click', (e) => e.stopPropagation());
+      }
+      document.addEventListener('click', () => {
+          if(langMenu) langMenu.classList.add('hidden');
+      });
+  }
+
   const openProject = (p) => {
       currentProjectId = p.id;
       activeProjectTitle.textContent = p.name;
@@ -588,12 +645,19 @@ document.addEventListener('DOMContentLoaded', () => {
       
       businessesTableBody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:#9ca3af;">Loading saved leads...</td></tr>';
       
-      chrome.storage.local.get([`project_leads_${p.id}`], (res) => {
+      chrome.storage.local.get([`project_leads_${p.id}`, `report_lang_${p.id}`], (res) => {
           window.activeProjectLeads = res[`project_leads_${p.id}`] || [];
           if (filterNoWebsite) filterNoWebsite.checked = false;
           if (filterLowScore) filterLowScore.checked = false;
           if (filterNoSocial) filterNoSocial.checked = false;
           if (sortConfig) sortConfig.value = 'default';
+          
+          window.currentReportLang = res[`report_lang_${p.id}`] || 'English (US)';
+          if (window.langDisplay) window.langDisplay.textContent = window.currentReportLang;
+          else {
+              let displayEl = document.getElementById('reportLangDisplay');
+              if (displayEl) displayEl.textContent = window.currentReportLang;
+          }
           
           if (window.activeProjectLeads.length === 0) {
               businessesTableBody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:#6b7280;">No leads saved yet. Run the Google Maps scraper!</td></tr>';
@@ -1149,11 +1213,12 @@ Format the output as a concise report.`;
                      .slice(0, 3);
                      
                  let compContext = competitors.map((c, i) => `${i+1}. ${c.name} (Rating: ${c.rating}, Reviews: ${c.reviews})`).join('\n');
+                 let transInst = `\n\nIMPORTANT INSTRUCTION: Translate and write ALL output content explicitly into: ${window.currentReportLang || 'English (US)'}. Maintain the exact markdown structures and tags requested.`;
                  
                  const pitchPrompt = `You are a professional outreach strategist for CorixTech. Write 3 outreach messages (1. Formal, 2. Friendly, 3. Direct) for "${b.name}". They have these technical issues: ${issuesText}. Mention exactly 1 issue. Weave in soft scarcity (e.g. "We are currently reviewing a few businesses in your area... Spots are limited"). Push to a call. Link: https://corixtech.com/contact/
 Write these EXACT sections using Markdown format (## Header):
 ## Outreach Sequences
-For each message, start the line exactly with "[CARD] **[Type]**:" (e.g. "[CARD] **Formal**: Hello..."). Personalize it. Add light curiosity. No spam logic. DO NOT include AI disclaimers.`;
+For each message, start the line exactly with "[CARD] **[Type]**:" (e.g. "[CARD] **Formal**: Hello..."). Personalize it. Add light curiosity. No spam logic. DO NOT include AI disclaimers.` + transInst;
                  
                  const reportPrompt = `You are an expert digital growth auditor at CorixTech. Write a detailed digital presence audit for "${b.name}" based on these issues: ${issuesText}. Frame every issue as a massive problem causing lost customers.
 Use exactly these Markdown Headers (## Header):
@@ -1164,7 +1229,7 @@ Start each issue on a new line exactly with "[CARD] **[Issue Title]**:" followed
 ## Detailed Audit
 Start each section (Website, SEO, Reviews, Social) on a new line exactly with "[CARD] **[Category]**:" followed by short status and exactly why it hurts their trust. Follow with "Fixing this instantly improves your call rate."
 
-DO NOT output filler. Bold key phrases. Tone is calm expert.`;
+DO NOT output filler. Bold key phrases. Tone is calm expert.` + transInst;
 
                  let compPrompt = `You are an expert digital growth auditor at CorixTech. Target business: "${b.name}" against top competitors:\n${compContext}
 Use exactly these Markdown Headers (## Header):
@@ -1177,7 +1242,7 @@ Start exactly with "[CARD] **State Shift**:" simple comparison. Current: Low vis
 ## Final Message
 A short human closing message. "This audit was prepared by CorixTech after reviewing your current online presence. Based on our analysis, the potential is huge."
 
-DO NOT output filler. Bold key phrases. Keep lines short, simple, scannable.`;
+DO NOT output filler. Bold key phrases. Keep lines short, simple, scannable.` + transInst;
                  
                  const sendMessagePromise = (msg) => {
                     return new Promise((resolve) => {
