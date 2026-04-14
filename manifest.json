@@ -1,10 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "Ollama AI Connection Tester",
+  "name": "Business Scraper",
   "version": "1.0",
-  "description": "Chrome extension to test connection to local Ollama API via Background Worker",
+  "description": "Premium Local Business Scraper and Conversion Auditing Engine.",
   "action": {
-    "default_title": "Open AI Content Generator"
+    "default_title": "Open Business Scraper"
   },
   "background": {
     "service_worker": "background.js"

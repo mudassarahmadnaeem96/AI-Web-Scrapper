@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SVG to App Icon Generator</title>
+    <style>
+        body { font-family: sans-serif; padding: 40px; background: #0f172a; color: white; text-align: center; }
+        button { padding: 12px 24px; font-size: 16px; background: #3b82f6; border: none; border-radius: 6px; color: white; cursor: pointer; }
+        img { border: 1px solid #334155; margin: 10px; background: white; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <h2>App Icon Generator</h2>
+    <p style="color: #94a3b8; font-size: 14px;">This utility converts the raw 'business_scraper_logo.svg' into Chrome Extension PNG formats instantly.</p>
+    
+    <div id="preview"></div>
+    <br><br>
+    <button onclick="generateAndSave()">Generate & Download Manifest Icons (16, 48, 128)</button>
+
+    <script>
+        const sizes = [16, 48, 128];
+        const svgPath = './business_scraper_logo.svg';
+
+        // Display Base Preview
+        let previewImg = new Image();
+        previewImg.src = svgPath;
+        previewImg.width = 128;
+        document.getElementById('preview').appendChild(previewImg);
+
+        async function generateAndSave() {
+            // Load SVG text
+            let svgText = await fetch(svgPath).then(res => res.text());
+            let cleanSvg = svgText.replace(/"/g, "'").replace(/>\s+</g, "><");
+            let dataUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(cleanSvg);
+
+            let img = new Image();
+            img.onload = () => {
+                sizes.forEach(size => {
+                    let canvas = document.createElement('canvas');
+                    canvas.width = size;
+                    canvas.height = size;
+                    let ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, size, size);
+                    
+                    let link = document.createElement('a');
+                    link.download = `icon${size}.png`;
+                    link.href = canvas.toDataURL('image/png');
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                });
+            };
+            img.src = dataUrl;
+        }
+    </script>
+</body>
+</html>

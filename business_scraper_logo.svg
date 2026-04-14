@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="lensGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#06b6d4" /> <!-- Cyan -->
+      <stop offset="100%" stop-color="#4f46e5" /> <!-- Indigo -->
+    </linearGradient>
+  </defs>
+
+  <!-- Storefront Base (Slate Gray) -->
+  <path fill="#475569" d="M24 64h60v44H24z" />
+  
+  <!-- Foundation / Base line -->
+  <rect x="16" y="104" width="76" height="8" fill="#334155" />
+  
+  <!-- Storefront Awning -->
+  <path fill="#64748b" d="M20 48l8-16h52l8 16v8H20z" />
+  
+  <!-- Store Windows (Lighter gray) -->
+  <rect x="32" y="72" width="12" height="16" fill="#cbd5e1" />
+  <rect x="52" y="72" width="12" height="16" fill="#cbd5e1" />
+  
+  <!-- Door -->
+  <rect x="72" y="72" width="16" height="32" fill="#94a3b8" />
+  <rect x="74" y="88" width="4" height="4" fill="#334155" /> <!-- Handle -->
+
+  <!-- Magnifying Glass Handle -->
+  <path d="M86 86 l 26 26" stroke="#1e293b" stroke-width="14" stroke-linecap="round" />
+  <path d="M86 86 l 26 26" stroke="#475569" stroke-width="8" stroke-linecap="round" />
+  
+  <!-- Metallic Ring -->
+  <circle cx="70" cy="70" r="30" fill="none" stroke="#f8fafc" stroke-width="12" />
+  <circle cx="70" cy="70" r="30" fill="none" stroke="#94a3b8" stroke-width="6" />
+
+  <!-- The Lens overlapping the building -->
+  <circle cx="70" cy="70" r="26" fill="url(#lensGradient)" fill-opacity="0.8" />
+  
+  <!-- Lens Glare -->
+  <path d="M54 54 Q 70 48 82 62" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.6" />
+</svg>
